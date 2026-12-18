@@ -1,0 +1,143 @@
+:root {
+  --bg-primary: #FDFBF7;
+  --bg-secondary: #F5EFE6;
+  --text-primary: #241C15;
+  --text-secondary: #6E5D4F;
+  --accent-primary: #D97706;
+  --accent-secondary: #DC2626;
+  --border-warm: #E6DEC8;
+  --wa-green: #16A34A;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+[x-cloak] {
+  display: none !important;
+}
+
+body,
+.kritahu-canvas {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  background-image: 
+    radial-gradient(rgba(217, 119, 6, 0.05) 1px, transparent 1px),
+    radial-gradient(rgba(110, 93, 79, 0.04) 1px, var(--bg-primary) 1px);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+.font-display {
+  font-family: 'Fraunces', Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Category Tone Styling */
+.tone-original {
+  background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+  border-color: #F59E0B;
+  color: #B45309;
+}
+.tone-badge-original {
+  background-color: #FEF3C7;
+  color: #B45309;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.tone-pedas {
+  background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%);
+  border-color: #EF4444;
+  color: #B91C1C;
+}
+.tone-badge-pedas {
+  background-color: #FEE2E2;
+  color: #B91C1C;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.tone-paket {
+  background: linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%);
+  border-color: #22C55E;
+  color: #15803D;
+}
+.tone-badge-paket {
+  background-color: #DCFCE7;
+  color: #15803D;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+/* Card & Interactive Effects */
+.product-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-warm);
+  box-shadow: 0 10px 30px -12px rgba(36, 28, 21, 0.07);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 35px -12px rgba(36, 28, 21, 0.12);
+  border-color: #D6C7A9;
+}
+
+.product-card.in-cart {
+  border-color: #D97706;
+  box-shadow: 0 12px 28px -10px rgba(217, 119, 6, 0.16);
+}
+
+/* Pop Animation for Cart Updates */
+@keyframes popScale {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.16); }
+  70% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+.pop {
+  animation: popScale 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Thermal Receipt Edge Effect */
+.receipt-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-warm);
+  box-shadow: 0 16px 40px -12px rgba(36, 28, 21, 0.1);
+  position: relative;
+}
+
+.receipt-zig-top {
+  background-image: linear-gradient(135deg, var(--bg-secondary) 50%, transparent 50%),
+                    linear-gradient(225deg, var(--bg-secondary) 50%, transparent 50%);
+  background-position: top left;
+  background-size: 14px 14px;
+  background-repeat: repeat-x;
+  height: 10px;
+  width: 100%;
+}
+
+.dashed-receipt {
+  background-image: linear-gradient(to right, #C9B99B 55%, rgba(255, 255, 255, 0) 0%);
+  background-position: bottom;
+  background-size: 10px 1.5px;
+  background-repeat: repeat-x;
+}
+
+/* Custom Scrollbar for Receipt Items */
+.custom-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: #F5EFE6;
+  border-radius: 8px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: #D6C7A9;
+  border-radius: 8px;
+}
