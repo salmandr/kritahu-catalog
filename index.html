@@ -1,0 +1,541 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+
+<div x-data="kritahuApp()" x-init="init()" class="kritahu-canvas min-h-screen flex flex-col pb-24 lg:pb-12 selection:bg-amber-200 selection:text-amber-950">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#FDFBF7]/90 border-b border-[#E6DEC8] transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-4">
+      
+      <!-- Brand Identity -->
+      <a href="#" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white shadow-md shadow-amber-600/20 group-hover:rotate-3 transition-transform">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3L4 8.5L12 14L20 8.5L12 3Z" fill="rgba(255,255,255,0.22)" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 13L12 18.5L20 13" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 16.5L12 22L20 16.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="8.5" r="1" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#241C15]">Kritahu</span>
+          </div>
+          <p class="text-xs text-[#6E5D4F] hidden sm:block">Keripik Tahu Rempah Pilihan</p>
+        </div>
+      </a>
+
+      <!-- Right Cart Counter Pill -->
+      <div class="flex items-center">
+        <button 
+          type="button"
+          @click="scrollToCheckout()"
+          :class="{ 'pop': popAnim }"
+          class="relative inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#241C15] hover:bg-[#382C21] text-[#FDFBF7] text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span class="hidden xs:inline">Keranjang</span>
+          <span 
+            class="font-mono-num px-2 py-0.5 rounded-full text-xs font-bold transition-colors"
+            :class="count > 0 ? 'bg-amber-500 text-[#241C15]' : 'bg-white/15 text-white'"
+            x-text="count + ' item'"
+          ></span>
+          <span 
+            x-show="count > 0" 
+            x-cloak
+            class="hidden sm:inline font-mono-num text-amber-300 border-l border-white/20 pl-2"
+            x-text="rupiah(total)"
+          ></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Compact Artisanal Hero Banner -->
+  <section class="relative overflow-hidden border-b border-[#E6DEC8] bg-gradient-to-b from-[#F5EFE6]/80 to-transparent">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-600/20 text-amber-800 text-xs font-semibold mb-2.5">
+          <span>✨ Digoreng Dadakan Setiap Hari • Tanpa Pengawet</span>
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#241C15] leading-tight">
+          Renyahnya Keripik Tahu Rempah, <span class="text-amber-700 underline decoration-amber-400/70 decoration-wavy underline-offset-4">Sekali Gigit Langsung Nagih!</span>
+        </h1>
+        <p class="mt-2 text-sm sm:text-base text-[#6E5D4F] leading-relaxed">
+          Pilih varian rasa favoritmu di bawah, atur jumlah pesanan, lalu kirim struk otomatis ke WhatsApp Admin tanpa perlu daftar akun.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace: Split 2-Column Layout -->
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- LEFT COLUMN: Search, Categories & Product Catalog -->
+      <section class="lg:col-span-7 xl:col-span-7 space-y-6">
+        
+        <!-- Search & Dynamic Category Filter Bar -->
+        <div class="bg-[#F5EFE6] border border-[#E6DEC8] rounded-2xl p-3.5 sm:p-4 space-y-3.5 shadow-2xs">
+          <div class="relative">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#6E5D4F]">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+            </div>
+            <input 
+              type="text" 
+              x-model="q"
+              placeholder="Cari varian Kritahu... (contoh: daun jeruk, balado, paket, original)"
+              aria-label="Cari produk Kritahu"
+              class="w-full pl-11 pr-10 py-2.5 sm:py-3 bg-white border border-[#E6DEC8] rounded-xl text-sm text-[#241C15] placeholder-[#6E5D4F]/70 focus:outline-none focus:border-amber-600 focus:ring-3 focus:ring-amber-500/15 transition"
+            />
+            <button 
+              x-show="q.trim().length > 0"
+              x-cloak
+              type="button"
+              @click="q = ''"
+              title="Hapus pencarian"
+              class="absolute inset-y-0 right-0 flex items-center pr-3 text-[#6E5D4F] hover:text-[#241C15] cursor-pointer"
+            >
+              <span class="w-6 h-6 rounded-full bg-[#F5EFE6] hover:bg-[#E6DEC8] flex items-center justify-center text-xs font-bold">✕</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Category Filter Pills -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
+              <template x-for="cat in categories" :key="cat">
+                <button
+                  type="button"
+                  @click="activeCat = cat"
+                  class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-1.5 shrink-0"
+                  :class="activeCat === cat 
+                    ? 'bg-[#241C15] text-[#FDFBF7] shadow-xs scale-[1.02]' 
+                    : 'bg-white text-[#6E5D4F] hover:text-[#241C15] hover:bg-amber-50/70 border border-[#E6DEC8]'"
+                >
+                  <span x-text="categoryIcon(cat)"></span>
+                  <span x-text="cat"></span>
+                  <span 
+                    class="font-mono-num text-[11px] px-1.5 py-0.2 rounded-full"
+                    :class="activeCat === cat ? 'bg-amber-500/25 text-amber-300' : 'bg-[#F5EFE6] text-[#6E5D4F]'"
+                    x-text="countByCategory(cat)"
+                  ></span>
+                </button>
+              </template>
+            </div>
+
+            <div class="text-xs text-[#6E5D4F] font-medium ml-auto">
+              Menampilkan <span class="font-mono-num font-bold text-[#241C15]" x-text="filteredProducts.length"></span> produk
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty Search State -->
+        <div 
+          x-show="filteredProducts.length === 0" 
+          x-cloak
+          class="bg-white border border-dashed border-[#D6C7A9] rounded-2xl p-10 text-center space-y-3"
+        >
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl">
+            🧐
+          </div>
+          <h3 class="font-display text-lg font-bold text-[#241C15]">Varian Kritahu tidak ditemukan</h3>
+          <p class="text-sm text-[#6E5D4F] max-w-md mx-auto">
+            Tidak ada produk yang cocok dengan kata kunci <span class="font-semibold text-[#241C15]" x-text="'&quot;' + q + '&quot;'"></span> pada kategori <span class="font-semibold text-[#241C15]" x-text="activeCat"></span>.
+          </p>
+          <button 
+            type="button"
+            @click="q = ''; activeCat = 'Semua'"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer"
+          >
+            Reset Pencarian &amp; Filter
+          </button>
+        </div>
+
+        <!-- Product Catalog Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+          <template x-for="product in filteredProducts" :key="product.id">
+            <article 
+              class="product-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4"
+              :class="{ 'in-cart': qty(product.id) > 0 }"
+            >
+              <div class="space-y-3.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div 
+                    class="w-14 h-14 rounded-2xl border flex items-center justify-center text-3xl shadow-2xs shrink-0 select-none transition-transform duration-200"
+                    :class="toneClass(product.tone)"
+                  >
+                    <span x-text="product.icon"></span>
+                  </div>
+
+                  <div class="flex flex-col items-end gap-1.5">
+                    <span 
+                      class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
+                      :class="toneBadgeClass(product.tone)"
+                      x-text="product.category"
+                    ></span>
+                    <span class="font-mono-num text-[11px] text-[#6E5D4F] bg-[#F5EFE6] px-2 py-0.5 rounded-md border border-[#E6DEC8]" x-text="product.weight"></span>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <h2 class="font-display text-lg font-bold text-[#241C15] leading-snug" x-text="product.name"></h2>
+                  </div>
+                  <p class="mt-1 text-xs sm:text-sm text-[#6E5D4F] leading-relaxed" x-text="product.desc"></p>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-[#F5EFE6] flex items-center justify-between gap-2">
+                <div>
+                  <span class="block text-[10px] uppercase tracking-wider font-semibold text-[#6E5D4F]">Harga</span>
+                  <span class="font-mono-num text-base sm:text-lg font-bold text-[#241C15]" x-text="rupiah(product.price)"></span>
+                </div>
+
+                <div>
+                  <template x-if="qty(product.id) === 0">
+                    <button
+                      type="button"
+                      @click="add(product.id)"
+                      class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-xs shadow-amber-600/20 transition cursor-pointer"
+                    >
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                      </svg>
+                      <span>Tambah</span>
+                    </button>
+                  </template>
+
+                  <template x-if="qty(product.id) > 0">
+                    <div class="inline-flex items-center bg-[#241C15] text-white rounded-xl p-1 shadow-xs">
+                      <button
+                        type="button"
+                        @click="dec(product.id)"
+                        aria-label="Kurangi jumlah"
+                        class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 active:scale-90 flex items-center justify-center font-mono-num text-base font-bold transition cursor-pointer"
+                      >
+                        −
+                      </button>
+                      <span 
+                        class="font-mono-num w-9 text-center text-sm font-bold text-amber-300 select-none"
+                        x-text="qty(product.id)"
+                      ></span>
+                      <button
+                        type="button"
+                        @click="add(product.id)"
+                        aria-label="Tambah jumlah"
+                        class="w-8 h-8 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#241C15] active:scale-90 flex items-center justify-center font-mono-num text-base font-bold transition cursor-pointer"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </article>
+          </template>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: Sticky Struk Belanja, Form Pemesanan & Integrasi WhatsApp -->
+      <aside id="panel-checkout" class="lg:col-span-5 xl:col-span-5 lg:sticky lg:top-22">
+        <div class="receipt-card rounded-2xl overflow-hidden">
+          
+          <div class="bg-[#241C15] text-[#FDFBF7] px-5 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300">
+                🧾
+              </span>
+              <div>
+                <h2 class="font-display text-base sm:text-lg font-bold leading-none">Struk &amp; Pemesanan</h2>
+                <p class="text-[11px] text-[#D6C7A9] mt-1">Otomatis tersimpan di browser Anda</p>
+              </div>
+            </div>
+
+            <button
+              x-show="count > 0"
+              x-cloak
+              type="button"
+              @click="clearCart()"
+              class="text-xs text-rose-300 hover:text-rose-200 underline underline-offset-2 cursor-pointer font-medium"
+            >
+              Kosongkan
+            </button>
+          </div>
+          <div class="receipt-zig-top"></div>
+
+          <div class="p-5 sm:p-6 space-y-6">
+            
+            <!-- 1. RINGKASAN KERANJANG -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#6E5D4F]">1. Rincian Keranjang</h3>
+                <span 
+                  class="font-mono-num text-xs font-semibold px-2 py-0.5 rounded-md bg-[#F5EFE6] text-[#241C15]"
+                  :class="{ 'pop': popAnim }"
+                  x-text="count + ' pcs dipilih'"
+                ></span>
+              </div>
+
+              <template x-if="items.length === 0">
+                <div class="bg-[#FDFBF7] border border-dashed border-[#D6C7A9] rounded-xl p-6 text-center space-y-2">
+                  <div class="text-2xl">🧺</div>
+                  <p class="text-sm font-semibold text-[#241C15]">Keranjang belanja masih kosong</p>
+                  <p class="text-xs text-[#6E5D4F]">Klik tombol <span class="font-semibold text-amber-700">+ Tambah</span> pada kartu produk Kritahu di samping untuk mulai memesan.</p>
+                </div>
+              </template>
+
+              <template x-if="items.length > 0">
+                <div class="space-y-3">
+                  <div class="max-h-60 overflow-y-auto custom-scroll pr-1 divide-y divide-[#F5EFE6] border border-[#E6DEC8] rounded-xl bg-[#FDFBF7] p-3">
+                    <template x-for="item in items" :key="item.id">
+                      <div class="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <span class="text-lg shrink-0" x-text="item.icon"></span>
+                          <div class="min-w-0">
+                            <p class="text-xs sm:text-sm font-bold text-[#241C15] truncate" x-text="item.name"></p>
+                            <p class="font-mono-num text-[11px] text-[#6E5D4F]">
+                              <span x-text="rupiah(item.price)"></span> × <span class="font-bold text-[#241C15]" x-text="item.qty"></span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                          <span class="font-mono-num text-xs sm:text-sm font-bold text-[#241C15]" x-text="rupiah(item.subtotal)"></span>
+                          
+                          <div class="flex items-center bg-[#F5EFE6] border border-[#E6DEC8] rounded-lg p-0.5">
+                            <button 
+                              type="button" 
+                              @click="dec(item.id)" 
+                              class="w-6 h-6 rounded-md hover:bg-white text-xs font-mono-num font-bold text-[#241C15] cursor-pointer"
+                              title="Kurangi"
+                            >−</button>
+                            <button 
+                              type="button" 
+                              @click="add(item.id)" 
+                              class="w-6 h-6 rounded-md hover:bg-white text-xs font-mono-num font-bold text-amber-700 cursor-pointer"
+                              title="Tambah"
+                            >+</button>
+                          </div>
+                        </div>
+                      </div>
+                    </template>
+                  </div>
+
+                  <div 
+                    class="bg-[#F5EFE6] border border-[#E6DEC8] rounded-xl p-3.5 flex items-center justify-between"
+                    :class="{ 'pop': popAnim }"
+                  >
+                    <div>
+                      <span class="block text-xs font-bold uppercase tracking-wider text-[#6E5D4F]">Total Tagihan</span>
+                      <span class="text-[11px] text-[#6E5D4F]">Belum termasuk ongkir (jika diantar)</span>
+                    </div>
+                    <span class="font-mono-num text-xl sm:text-2xl font-extrabold text-amber-800" x-text="rupiah(total)"></span>
+                  </div>
+                </div>
+              </template>
+            </div>
+
+            <div class="dashed-receipt h-1"></div>
+
+            <!-- 2. FORMULIR IDENTITAS & PENGIRIMAN -->
+            <form @submit.prevent="checkout()" novalidate class="space-y-4">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#6E5D4F]">2. Data Pemesan &amp; Pengiriman</h3>
+
+              <div>
+                <label for="cust-name" class="block text-xs font-bold text-[#241C15] mb-1">
+                  Nama Lengkap <span class="text-red-600">*</span>
+                </label>
+                <input
+                  id="cust-name"
+                  type="text"
+                  x-model="form.name"
+                  @input="if (errors.name) errors.name = ''"
+                  placeholder="Contoh: Budi Santoso"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border text-sm text-[#241C15] placeholder-[#6E5D4F]/60 focus:outline-none transition"
+                  :class="errors.name ? 'border-red-500 bg-red-50/40 focus:ring-3 focus:ring-red-500/15' : 'border-[#E6DEC8] focus:border-amber-600 focus:ring-3 focus:ring-amber-500/15'"
+                />
+                <p x-show="errors.name" x-cloak class="mt-1.5 text-xs font-semibold text-red-600 flex items-center gap-1">
+                  <span>⚠️</span>
+                  <span x-text="errors.name"></span>
+                </p>
+              </div>
+
+              <div>
+                <label for="cust-address" class="block text-xs font-bold text-[#241C15] mb-1">
+                  Alamat Lengkap Pengiriman <span class="text-red-600">*</span>
+                </label>
+                <textarea
+                  id="cust-address"
+                  rows="2"
+                  x-model="form.address"
+                  @input="if (errors.address) errors.address = ''"
+                  placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan/kecamatan, atau patokan lokasi..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border text-sm text-[#241C15] placeholder-[#6E5D4F]/60 focus:outline-none transition resize-y"
+                  :class="errors.address ? 'border-red-500 bg-red-50/40 focus:ring-3 focus:ring-red-500/15' : 'border-[#E6DEC8] focus:border-amber-600 focus:ring-3 focus:ring-amber-500/15'"
+                ></textarea>
+                <p x-show="errors.address" x-cloak class="mt-1.5 text-xs font-semibold text-red-600 flex items-center gap-1">
+                  <span>⚠️</span>
+                  <span x-text="errors.address"></span>
+                </p>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="cust-note" class="block text-xs font-bold text-[#241C15]">
+                    Catatan Pesanan <span class="text-[#6E5D4F] font-normal">(Opsional)</span>
+                  </label>
+                </div>
+                <input
+                  id="cust-note"
+                  type="text"
+                  x-model="form.note"
+                  placeholder="Contoh: Kirim sore jam 16.00 / bumbu pedas dipisah"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#E6DEC8] text-sm text-[#241C15] placeholder-[#6E5D4F]/60 focus:outline-none focus:border-amber-600 focus:ring-3 focus:ring-amber-500/15 transition"
+                />
+              </div>
+
+              <div class="dashed-receipt h-1 pt-1"></div>
+
+              <!-- 3. PILIHAN METODE PEMBAYARAN -->
+              <div class="pt-1">
+                <div class="flex items-center justify-between mb-2">
+                  <label class="block text-xs font-bold uppercase tracking-wider text-[#6E5D4F]">
+                    3. Metode Pembayaran <span class="text-red-600">*</span>
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <template x-for="pm in PAYMENTS" :key="pm.id">
+                    <button
+                      type="button"
+                      @click="selectPayment(pm.id)"
+                      class="p-3 rounded-xl border text-left transition-all flex items-start gap-2.5 cursor-pointer"
+                      :class="form.payment === pm.id 
+                        ? 'bg-amber-50/90 border-amber-600 ring-2 ring-amber-500/20 shadow-2xs' 
+                        : (errors.payment ? 'bg-red-50/30 border-red-300 hover:border-red-400' : 'bg-[#FDFBF7] border-[#E6DEC8] hover:border-[#C9B99B] hover:bg-[#F5EFE6]/50')"
+                    >
+                      <span class="text-lg shrink-0 mt-0.5" x-text="pm.icon"></span>
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold text-[#241C15] leading-snug" x-text="pm.label"></div>
+                        <div class="text-[10px] text-[#6E5D4F] truncate mt-0.5" x-text="pm.short"></div>
+                      </div>
+                    </button>
+                  </template>
+                </div>
+
+                <div 
+                  x-show="selectedPaymentHint" 
+                  x-cloak
+                  class="mt-2.5 p-3 rounded-xl bg-amber-50/80 border border-amber-300/80 text-xs text-amber-950 flex items-start gap-2"
+                >
+                  <span class="text-sm shrink-0">💡</span>
+                  <span class="leading-relaxed font-medium" x-text="selectedPaymentHint"></span>
+                </div>
+
+                <p x-show="errors.payment" x-cloak class="mt-1.5 text-xs font-semibold text-red-600 flex items-center gap-1">
+                  <span>⚠️</span>
+                  <span x-text="errors.payment"></span>
+                </p>
+              </div>
+
+              <!-- 4. INTEGRASI CHECKOUT WHATSAPP BUTTON -->
+              <div class="pt-2 space-y-2.5">
+                <button
+                  type="submit"
+                  :disabled="count === 0"
+                  class="w-full py-3.5 px-5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-md transition-all"
+                  :class="count === 0 
+                    ? 'bg-[#E6DEC8] text-[#6E5D4F] cursor-not-allowed opacity-75 shadow-none' 
+                    : 'bg-[#16A34A] hover:bg-[#15803D] active:scale-[0.99] text-white shadow-emerald-700/20 cursor-pointer'"
+                >
+                  <svg class="w-5 h-5 shrink-0 fill-current" viewBox="0 0 24 24">
+                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.625.846 5.059 2.284 7.033l-1.492 5.447 5.601-1.469c1.907 1.162 4.148 1.835 6.548 1.835 6.627 0 12-5.373 12-12 0-6.627-5.314-12.846-12.941-12.846z"/>
+                  </svg>
+                  <span x-text="count === 0 ? 'Pilih Produk Terlebih Dahulu' : 'Pesan Sekarang via WhatsApp'"></span>
+                </button>
+
+                <div x-show="count > 0" x-cloak class="text-center">
+                  <button 
+                    type="button" 
+                    @click="showPreview = !showPreview"
+                    class="text-[11px] font-semibold text-[#6E5D4F] hover:text-[#241C15] underline underline-offset-2 cursor-pointer"
+                  >
+                    <span x-text="showPreview ? 'Sembunyikan pratinjau pesan WA' : 'Lihat pratinjau format pesan WhatsApp'"></span>
+                  </button>
+
+                  <div 
+                    x-show="showPreview" 
+                    x-cloak
+                    class="mt-2 p-3 rounded-xl bg-[#241C15] text-[#FDFBF7] text-left font-mono-num text-[11px] whitespace-pre-wrap leading-relaxed overflow-x-auto border border-[#382C21]"
+                    x-text="buildWhatsAppMessage()"
+                  ></div>
+                </div>
+
+                <p class="text-[11px] text-center text-[#6E5D4F]">
+                  Terhubung langsung ke Admin Kritahu (<span class="font-mono-num font-semibold">+62 896-0291-7800</span>)
+                </p>
+              </div>
+            </form>
+
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Mobile Sticky Bottom Checkout Bar -->
+  <div 
+    x-show="count > 0"
+    x-cloak
+    x-transition:enter="transition ease-out duration-200"
+    x-transition:enter-start="translate-y-full opacity-0"
+    x-transition:enter-end="translate-y-0 opacity-100"
+    class="lg:hidden fixed bottom-0 inset-x-0 z-40 p-3 bg-gradient-to-t from-[#FDFBF7] via-[#FDFBF7]/95 to-transparent"
+  >
+    <div 
+      class="max-w-lg mx-auto bg-[#241C15] text-[#FDFBF7] rounded-2xl p-3.5 shadow-xl border border-amber-500/30 flex items-center justify-between gap-3"
+      :class="{ 'pop': popAnim }"
+    >
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-[#241C15] font-mono-num font-extrabold flex items-center justify-center text-sm">
+          <span x-text="count"></span>
+        </div>
+        <div>
+          <div class="text-[11px] text-[#D6C7A9] font-medium">Total Sementara</div>
+          <div class="font-mono-num text-base font-extrabold text-amber-300" x-text="rupiah(total)"></div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        @click="scrollToCheckout()"
+        class="px-4 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer"
+      >
+        <span>Lanjut Pesan WA</span>
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Minimal Artisanal Footer -->
+  <footer class="border-t border-[#E6DEC8] bg-[#F5EFE6]/60 mt-12 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6E5D4F]">
+      <div class="flex items-center gap-1">
+        <span class="font-display font-bold text-[#241C15]">Kritahu</span>
+        <span>— Katalog Keripik Tahu Rempah</span>
+      </div>
+    </div>
+  </footer>
+
+</div>
